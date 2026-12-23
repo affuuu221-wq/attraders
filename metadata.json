@@ -1,0 +1,6 @@
+{
+  "name": "AT TRADERS",
+  "description": "Rooted in Agriculture. Built on Trust. Premium Indian agricultural trading and heirloom grocery catalog with traditional millets, pulses, wheat, rice, jaggery, and Nilgiris spices.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

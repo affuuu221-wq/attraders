@@ -1,0 +1,265 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isVerified() && (
+        request.auth.token.email == 'abu37620@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isOptionalString(data, field, maxLen) {
+      return !(field in data) || (data[field] is string && data[field].size() <= maxLen);
+    }
+
+    function isOptionalBool(data, field) {
+      return !(field in data) || (data[field] is bool);
+    }
+
+    function isOptionalNumber(data, field) {
+      return !(field in data) || (data[field] is number);
+    }
+
+    function isBoundedStringList(data, field, maxItems) {
+      return !(field in data) || (
+        data[field] is list &&
+        data[field].size() <= maxItems &&
+        (data[field].size() == 0 || data[field][0] is string)
+      );
+    }
+
+    function isValidProduct(data) {
+      return data.name is string && data.name.size() >= 1 && data.name.size() <= 120 &&
+        data.slug is string && data.slug.size() >= 1 && data.slug.size() <= 140 && data.slug.matches('^[a-z0-9\\-]+$') &&
+        data.categoryId is string && data.categoryId.size() >= 1 && data.categoryId.size() <= 80 && data.categoryId.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.shortDescription is string && data.shortDescription.size() >= 1 && data.shortDescription.size() <= 280 &&
+        data.featured is bool &&
+        data.inStock is bool &&
+        data.updatedAt is timestamp &&
+        isOptionalString(data, 'description', 2000) &&
+        isOptionalString(data, 'imageUrl', 2000) &&
+        isOptionalString(data, 'artVariant', 60) &&
+        isOptionalNumber(data, 'featuredOrder') &&
+        isOptionalString(data, 'featuredBgTone', 40) &&
+        isBoundedStringList(data, 'varieties', 20) &&
+        isBoundedStringList(data, 'packagingOptions', 20) &&
+        isOptionalString(data, 'origin', 200) &&
+        isOptionalBool(data, 'originVerified') &&
+        isOptionalBool(data, 'isNilgirisSpecial') &&
+        isOptionalNumber(data, 'sortOrder') &&
+        (!('createdAt' in data) || data.createdAt is timestamp);
+    }
+
+    function isValidCategory(data) {
+      return data.name is string && data.name.size() >= 1 && data.name.size() <= 120 &&
+        data.shortName is string && data.shortName.size() >= 1 && data.shortName.size() <= 60 &&
+        data.sortOrder is number &&
+        data.updatedAt is timestamp &&
+        isOptionalString(data, 'description', 400) &&
+        isOptionalString(data, 'doorStyle', 40);
+    }
+
+    function isValidSiteSettings(data) {
+      return data.businessName is string && data.businessName.size() >= 1 && data.businessName.size() <= 120 &&
+        data.whatsappNumber is string && data.whatsappNumber.size() >= 6 && data.whatsappNumber.size() <= 24 &&
+        data.updatedAt is timestamp &&
+        isOptionalString(data, 'tagline', 200) &&
+        isOptionalString(data, 'whatsappNumber2', 24) &&
+        isOptionalString(data, 'whatsappNote', 240) &&
+        isOptionalString(data, 'phone', 40) &&
+        isOptionalString(data, 'phone2', 40) &&
+        isOptionalString(data, 'email', 160) &&
+        isOptionalString(data, 'address', 400) &&
+        isOptionalString(data, 'mapUrl', 600) &&
+        isOptionalString(data, 'heroHeadline', 160) &&
+        isOptionalString(data, 'heroQuote', 280) &&
+        isOptionalString(data, 'heroImageUrl', 2000) &&
+        isOptionalString(data, 'aboutStory', 2000) &&
+        isOptionalString(data, 'aboutCommitment', 2000) &&
+        isOptionalString(data, 'aboutProducts', 2000) &&
+        isOptionalString(data, 'aboutQuality', 2000) &&
+        isOptionalString(data, 'aboutVision', 2000);
+    }
+
+    function isValidEnquiry(data) {
+      return data.type in ['contact', 'cart', 'product'] &&
+        data.status in ['new', 'contacted', 'closed'] &&
+        data.message is string && data.message.size() >= 1 && data.message.size() <= 2000 &&
+        data.createdAt is timestamp &&
+        isOptionalString(data, 'customerName', 120) &&
+        isOptionalString(data, 'customerPhone', 40) &&
+        isOptionalString(data, 'customerEmail', 160) &&
+        (!('items' in data) || (
+          data.items is list &&
+          data.items.size() <= 50 &&
+          (data.items.size() == 0 || data.items[0] is map)
+        ));
+    }
+
+    function isValidAdminMember(data) {
+      return data.email is string && data.email.size() >= 3 && data.email.size() <= 160 &&
+        data.role == 'admin' &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidAdminSecurity(data) {
+      return data.passcodeHash is string && data.passcodeHash.size() == 64 &&
+        data.passcodeSalt is string && data.passcodeSalt.size() == 32 &&
+        data.passcodeIterations is int && data.passcodeIterations >= 100000 &&
+        data.biometricEnabled is bool &&
+        data.updatedAt is timestamp &&
+        isOptionalString(data, 'biometricCredentialId', 512) &&
+        isOptionalString(data, 'biometricFingerprintCredentialId', 512) &&
+        isOptionalString(data, 'biometricFaceCredentialId', 512) &&
+        isOptionalBool(data, 'totpEnabled') &&
+        isOptionalString(data, 'totpSecret', 64);
+    }
+
+    // Public catalog: Products
+    match /products/{productId} {
+      allow get: if isValidId(productId);
+      allow list: if true;
+      allow create: if isValidId(productId) && isValidProduct(incoming()) &&
+        incoming().keys().hasAll(['name', 'slug', 'categoryId', 'shortDescription', 'featured', 'inStock', 'updatedAt']) &&
+        incoming().keys().hasOnly([
+          'name', 'slug', 'categoryId', 'shortDescription', 'description',
+          'imageUrl', 'artVariant', 'featured', 'featuredOrder', 'featuredBgTone',
+          'varieties', 'packagingOptions', 'origin', 'originVerified',
+          'isNilgirisSpecial', 'inStock', 'sortOrder', 'createdAt', 'updatedAt'
+        ]) &&
+        incoming().updatedAt == request.time &&
+        (!('createdAt' in incoming()) || incoming().createdAt == request.time) &&
+        isAdmin();
+      allow update: if isValidId(productId) && isValidProduct(incoming()) &&
+        incoming().updatedAt == request.time &&
+        (!('createdAt' in existing()) || incoming().createdAt == existing().createdAt) &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'name', 'slug', 'categoryId', 'shortDescription', 'description',
+          'imageUrl', 'artVariant', 'featured', 'featuredOrder', 'featuredBgTone',
+          'varieties', 'packagingOptions', 'origin', 'originVerified',
+          'isNilgirisSpecial', 'inStock', 'sortOrder', 'updatedAt'
+        ]) &&
+        isAdmin();
+      allow delete: if isValidId(productId) && isAdmin();
+    }
+
+    // Public catalog: Categories
+    match /categories/{categoryId} {
+      allow get: if isValidId(categoryId);
+      allow list: if true;
+      allow create: if isValidId(categoryId) && isValidCategory(incoming()) &&
+        incoming().keys().hasAll(['name', 'shortName', 'sortOrder', 'updatedAt']) &&
+        incoming().keys().hasOnly(['name', 'shortName', 'description', 'doorStyle', 'sortOrder', 'updatedAt']) &&
+        incoming().updatedAt == request.time &&
+        isAdmin();
+      allow update: if isValidId(categoryId) && isValidCategory(incoming()) &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['name', 'shortName', 'description', 'doorStyle', 'sortOrder', 'updatedAt']) &&
+        isAdmin();
+      allow delete: if isValidId(categoryId) && isAdmin();
+    }
+
+    // Public site settings (only document id 'main')
+    match /siteSettings/{docId} {
+      allow get: if docId == 'main';
+      allow list: if false;
+      allow create: if docId == 'main' && isValidSiteSettings(incoming()) &&
+        incoming().keys().hasAll(['businessName', 'whatsappNumber', 'updatedAt']) &&
+        incoming().keys().hasOnly([
+          'businessName', 'tagline', 'whatsappNumber', 'whatsappNumber2', 'whatsappNote',
+          'phone', 'phone2', 'email', 'address', 'mapUrl',
+          'heroHeadline', 'heroQuote', 'heroImageUrl',
+          'aboutStory', 'aboutCommitment', 'aboutProducts', 'aboutQuality', 'aboutVision',
+          'updatedAt'
+        ]) &&
+        incoming().updatedAt == request.time &&
+        isAdmin();
+      allow update: if docId == 'main' && isValidSiteSettings(incoming()) &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'businessName', 'tagline', 'whatsappNumber', 'whatsappNumber2', 'whatsappNote',
+          'phone', 'phone2', 'email', 'address', 'mapUrl',
+          'heroHeadline', 'heroQuote', 'heroImageUrl',
+          'aboutStory', 'aboutCommitment', 'aboutProducts', 'aboutQuality', 'aboutVision',
+          'updatedAt'
+        ]) &&
+        isAdmin();
+      allow delete: if false;
+    }
+
+    // Customer enquiries & cart enquiries (PII isolated to admins for reads)
+    match /enquiries/{enquiryId} {
+      allow get: if isValidId(enquiryId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(enquiryId) && isValidEnquiry(incoming()) &&
+        incoming().keys().hasAll(['type', 'status', 'message', 'createdAt']) &&
+        incoming().keys().hasOnly([
+          'type', 'customerName', 'customerPhone', 'customerEmail',
+          'message', 'items', 'status', 'createdAt'
+        ]) &&
+        incoming().status == 'new' &&
+        incoming().createdAt == request.time;
+      allow update: if isValidId(enquiryId) && isValidEnquiry(incoming()) &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().type == existing().type &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['status']) &&
+        existing().status != 'closed' &&
+        isAdmin();
+      allow delete: if isValidId(enquiryId) && isAdmin();
+    }
+
+    // Admin registry
+    match /admins/{uid} {
+      allow get: if isValidId(uid) && isSignedIn() && (request.auth.uid == uid || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isValidId(uid) && isValidAdminMember(incoming()) &&
+        incoming().keys().hasAll(['email', 'role', 'createdAt']) &&
+        incoming().keys().hasOnly(['email', 'role', 'createdAt']) &&
+        incoming().createdAt == request.time &&
+        isAdmin();
+      allow update: if false;
+      allow delete: if isValidId(uid) && isAdmin();
+    }
+
+    // Admin second-factor lock settings (passcode hash + WebAuthn credential ID)
+    match /adminSecurity/{docId} {
+      allow get: if docId == 'main' && isAdmin();
+      allow list: if false;
+      allow create: if docId == 'main' && isValidAdminSecurity(incoming()) &&
+        incoming().keys().hasAll(['passcodeHash', 'passcodeSalt', 'passcodeIterations', 'biometricEnabled', 'updatedAt']) &&
+        incoming().keys().hasOnly(['passcodeHash', 'passcodeSalt', 'passcodeIterations', 'biometricEnabled', 'biometricCredentialId', 'biometricFingerprintCredentialId', 'biometricFaceCredentialId', 'totpEnabled', 'totpSecret', 'updatedAt']) &&
+        incoming().updatedAt == request.time &&
+        isAdmin();
+      allow update: if docId == 'main' && isValidAdminSecurity(incoming()) &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['passcodeHash', 'passcodeSalt', 'passcodeIterations', 'biometricEnabled', 'biometricCredentialId', 'biometricFingerprintCredentialId', 'biometricFaceCredentialId', 'totpEnabled', 'totpSecret', 'updatedAt']) &&
+        isAdmin();
+      allow delete: if false;
+    }
+  }
+}

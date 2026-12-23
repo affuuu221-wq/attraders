@@ -1,0 +1,121 @@
+{
+  "entities": {
+    "Product": {
+      "title": "Product",
+      "description": "An agricultural commodity or grocery product offered by AT TRADERS.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "slug": { "type": "string", "minLength": 1, "maxLength": 140, "pattern": "^[a-z0-9\\-]+$" },
+        "categoryId": { "type": "string", "minLength": 1, "maxLength": 80, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "shortDescription": { "type": "string", "minLength": 1, "maxLength": 280 },
+        "description": { "type": "string", "maxLength": 2000 },
+        "imageUrl": { "type": "string", "maxLength": 2000 },
+        "artVariant": { "type": "string", "maxLength": 60 },
+        "featured": { "type": "boolean" },
+        "featuredOrder": { "type": "number" },
+        "featuredBgTone": { "type": "string", "maxLength": 40 },
+        "varieties": { "type": "array", "description": "Available varieties (max 20)" },
+        "packagingOptions": { "type": "array", "description": "Available packaging sizes (max 20)" },
+        "origin": { "type": "string", "maxLength": 200 },
+        "originVerified": { "type": "boolean" },
+        "isNilgirisSpecial": { "type": "boolean" },
+        "inStock": { "type": "boolean" },
+        "sortOrder": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "slug", "categoryId", "shortDescription", "featured", "inStock", "updatedAt"]
+    },
+    "Category": {
+      "title": "Category",
+      "description": "A pleated 3D door product category.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "shortName": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "description": { "type": "string", "maxLength": 400 },
+        "doorStyle": { "type": "string", "maxLength": 40 },
+        "sortOrder": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "shortName", "sortOrder", "updatedAt"]
+    },
+    "SiteSettings": {
+      "title": "SiteSettings",
+      "description": "Global storefront configuration managed by admin.",
+      "type": "object",
+      "properties": {
+        "businessName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "tagline": { "type": "string", "maxLength": 200 },
+        "whatsappNumber": { "type": "string", "minLength": 6, "maxLength": 24 },
+        "whatsappNumber2": { "type": "string", "maxLength": 24 },
+        "whatsappNote": { "type": "string", "maxLength": 240 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "phone2": { "type": "string", "maxLength": 40 },
+        "email": { "type": "string", "maxLength": 160 },
+        "address": { "type": "string", "maxLength": 400 },
+        "mapUrl": { "type": "string", "maxLength": 600 },
+        "heroHeadline": { "type": "string", "maxLength": 160 },
+        "heroQuote": { "type": "string", "maxLength": 280 },
+        "heroImageUrl": { "type": "string", "maxLength": 2000 },
+        "aboutStory": { "type": "string", "maxLength": 2000 },
+        "aboutCommitment": { "type": "string", "maxLength": 2000 },
+        "aboutProducts": { "type": "string", "maxLength": 2000 },
+        "aboutQuality": { "type": "string", "maxLength": 2000 },
+        "aboutVision": { "type": "string", "maxLength": 2000 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["businessName", "whatsappNumber", "updatedAt"]
+    },
+    "Enquiry": {
+      "title": "Enquiry",
+      "description": "Customer contact enquiry or multi-product cart WhatsApp enquiry.",
+      "type": "object",
+      "properties": {
+        "type": { "type": "string", "enum": ["contact", "cart", "product"] },
+        "customerName": { "type": "string", "maxLength": 120 },
+        "customerPhone": { "type": "string", "maxLength": 40 },
+        "customerEmail": { "type": "string", "maxLength": 160 },
+        "message": { "type": "string", "maxLength": 2000 },
+        "items": { "type": "array", "description": "Selected products and quantities (max 50)" },
+        "status": { "type": "string", "enum": ["new", "contacted", "closed"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["type", "status", "message", "createdAt"]
+    },
+    "AdminMember": {
+      "title": "AdminMember",
+      "description": "UID registry of authorized AT TRADERS administrators.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "maxLength": 160 },
+        "role": { "type": "string", "enum": ["admin"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email", "role", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/products/{productId}": {
+      "schema": { "$ref": "#/entities/Product" },
+      "description": "Public agricultural product catalog with admin-only writes."
+    },
+    "/categories/{categoryId}": {
+      "schema": { "$ref": "#/entities/Category" },
+      "description": "Public 10 pleated door categories with admin-only writes."
+    },
+    "/siteSettings/{docId}": {
+      "schema": { "$ref": "#/entities/SiteSettings" },
+      "description": "Global storefront configuration document (main) with admin-only writes."
+    },
+    "/enquiries/{enquiryId}": {
+      "schema": { "$ref": "#/entities/Enquiry" },
+      "description": "Customer enquiries and cart enquiries; public validated create, admin-only read/update/delete."
+    },
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/AdminMember" },
+      "description": "Authorized admin records; self-read or admin read, admin-only write."
+    }
+  }
+}
