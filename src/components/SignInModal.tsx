@@ -1,8 +1,6 @@
 import React, { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
-  browserLocalPersistence,
-  setPersistence,
   signInWithPopup,
   signOut,
   type User,
@@ -36,11 +34,31 @@ export const SignInModal: React.FC<SignInModalProps> = ({
     setBusy(true);
     setError(null);
     try {
-      await setPersistence(auth, browserLocalPersistence).catch(() => {});
+      // Call signInWithPopup immediately inside the click gesture so Edge/Safari do not block it.
       await signInWithPopup(auth, googleProvider);
       onClose();
-    } catch {
-      setError('Google Sign-In was cancelled or blocked. Please try again.');
+    } catch (err) {
+      const code = (err as { code?: string })?.code || '';
+      const host = typeof window !== 'undefined' ? window.location.hostname : 'this domain';
+      if (code === 'auth/unauthorized-domain') {
+        setError(
+          `This website domain (${host}) is not authorized in Firebase yet. Add "${host}" under Firebase Console → Authentication → Settings → Authorized domains.`
+        );
+      } else if (code === 'auth/popup-blocked') {
+        setError('Your browser blocked the Google sign-in popup. Allow popups for this site and click Continue with Google again.');
+      } else if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') {
+        setError('Sign-in popup was closed before finishing. Please try again.');
+      } else if (code === 'auth/operation-not-allowed') {
+        setError('Google Sign-In is disabled in Firebase Console → Authentication → Sign-in method.');
+      } else if (code === 'auth/network-request-failed') {
+        setError('Network error while contacting Google. Check your internet connection and retry.');
+      } else {
+        setError(
+          code
+            ? `Google Sign-In failed (${code}). Please try again.`
+            : 'Google Sign-In was cancelled or blocked. Please try again.'
+        );
+      }
     } finally {
       setBusy(false);
     }

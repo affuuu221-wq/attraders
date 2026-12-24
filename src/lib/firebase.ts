@@ -14,6 +14,7 @@ export const auth = getAuth(app);
 // Keep signed-in users logged in automatically when reopening on the same device.
 void setPersistence(auth, browserLocalPersistence).catch(() => {});
 export const googleProvider = new GoogleAuthProvider();
+googleProvider.setCustomParameters({ prompt: 'select_account' });
 
 export const ADMIN_EMAIL = 'abu37620@gmail.com';
 
