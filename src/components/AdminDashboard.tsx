@@ -303,6 +303,12 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     };
   }, [isAuthorizedAdmin, user?.uid]);
 
+  useEffect(() => {
+    if (authReady && (!user || !isAuthorizedAdmin)) {
+      onNavigate({ page: 'home' });
+    }
+  }, [authReady, user, isAuthorizedAdmin, onNavigate]);
+
   const flash = (kind: 'ok' | 'err', text: string) => {
     setNotice({ kind, text });
     window.setTimeout(() => setNotice(null), 4200);
@@ -1291,104 +1297,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   }
 
   if (!user || !isAuthorizedAdmin) {
-    return (
-      <div className="min-h-[75vh] pleat-ivory py-16 px-4">
-        <div className="mx-auto max-w-lg border border-[#b89036]/45 bg-[#fcfaf6] p-8 sm:p-10 text-center shadow-[0_20px_60px_rgba(44,9,16,0.1)]">
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full border border-[#b89036]/50 bg-[#531420] text-[#ead395]">
-            <Lock className="h-6 w-6" />
-          </div>
-          <h1 className="mt-5 font-serif text-3xl font-semibold text-[#531420]">
-            AT TRADERS Admin Portal
-          </h1>
-          <p className="mt-3 text-sm leading-relaxed text-[#4f483d]">
-            Restricted exclusively to <strong className="text-[#531420]">{ADMIN_EMAIL}</strong>. Sign in with the verified admin account, then unlock with your Admin Password or Fingerprint.
-          </p>
-
-          {user && !isAuthorizedAdmin && (
-            <p className="mt-4 border border-[#7c2435]/40 bg-[#f9f0f2] px-4 py-2.5 text-xs text-[#531420]">
-              Signed in as {user.email}. Only {ADMIN_EMAIL} (verified) can access the admin panel.
-            </p>
-          )}
-
-          {lockMessage && (
-            <p
-              className={`mt-4 border px-4 py-2.5 text-xs ${
-                lockNoticeKind === 'ok'
-                  ? 'border-[#3a4f35]/40 bg-[#e9efe6] text-[#293825]'
-                  : 'border-[#7c2435]/40 bg-[#f9f0f2] text-[#531420]'
-              }`}
-            >
-              {lockMessage}
-            </p>
-          )}
-
-          <div className="mt-7 flex flex-col gap-3">
-            <SqueezeButton type="button" variant="burgundy" onClick={handleSignIn} disabled={securityBusy}>
-              Sign in with Google ({ADMIN_EMAIL})
-            </SqueezeButton>
-
-            <div className="relative flex items-center py-1">
-              <div className="flex-1 border-t border-[#b89036]/25" />
-              <span className="px-3 text-[10px] font-semibold tracking-[0.14em] text-[#73685a] uppercase">
-                Or Email &amp; Password
-              </span>
-              <div className="flex-1 border-t border-[#b89036]/25" />
-            </div>
-
-            <form onSubmit={handleEmailSignIn} className="space-y-3 text-left">
-              <input
-                type="email"
-                required
-                value={loginEmail}
-                onChange={(e) => setLoginEmail(e.target.value)}
-                placeholder={ADMIN_EMAIL}
-                className="w-full border border-[#b89036]/40 bg-[#f8f5ee] px-3 py-2.5 text-sm text-[#26231e] focus:border-[#531420] focus:outline-none"
-              />
-              <input
-                type="password"
-                required
-                value={loginPassword}
-                onChange={(e) => setLoginPassword(e.target.value)}
-                placeholder="Account password"
-                className="w-full border border-[#b89036]/40 bg-[#f8f5ee] px-3 py-2.5 text-sm text-[#26231e] focus:border-[#531420] focus:outline-none"
-              />
-              <SqueezeButton type="submit" variant="sage" disabled={securityBusy} className="w-full">
-                <span>Sign In</span>
-              </SqueezeButton>
-              <div className="text-right">
-                <button
-                  type="button"
-                  disabled={securityBusy}
-                  onClick={() => void handleSendPasswordResetEmail()}
-                  className="inline-flex items-center gap-1 text-xs font-medium text-[#531420] underline hover:text-[#3a4f35]"
-                >
-                  <Mail className="h-3 w-3" />
-                  <span>Forgot password? Send reset link to {ADMIN_EMAIL}</span>
-                </button>
-              </div>
-            </form>
-
-            {user && (
-              <button
-                type="button"
-                onClick={handleSignOut}
-                className="text-xs underline text-[#5c5346] hover:text-[#531420]"
-              >
-                Sign out
-              </button>
-            )}
-            <button
-              type="button"
-              onClick={() => onNavigate({ page: 'home' })}
-              className="mt-2 inline-flex items-center justify-center gap-1.5 text-xs font-medium tracking-[0.08em] text-[#496342] uppercase"
-            >
-              <Home className="h-3.5 w-3.5" />
-              <span>Return to Storefront</span>
-            </button>
-          </div>
-        </div>
-      </div>
-    );
+    return null;
   }
 
   if (securityLoading) {

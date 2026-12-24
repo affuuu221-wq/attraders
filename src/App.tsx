@@ -13,6 +13,7 @@ import {
 import { MessageCircle } from 'lucide-react';
 import { motion } from 'framer-motion';
 import {
+  ADMIN_EMAIL,
   auth,
   db,
   testConnection,
@@ -125,6 +126,11 @@ export function AppContent() {
   // Auth readiness state
   const [user, setUser] = useState<User | null>(null);
   const [authReady, setAuthReady] = useState(false);
+
+  const isAuthorizedAdmin =
+    Boolean(user) &&
+    user?.emailVerified === true &&
+    user?.email?.toLowerCase() === ADMIN_EMAIL.toLowerCase();
 
   // Live catalog state (hydrated from seed first for instant luxury render, merged with Firestore)
   const [categories, setCategories] = useState<Category[]>(SEED_CATEGORIES);
@@ -312,10 +318,27 @@ export function AppContent() {
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  const navigate = useCallback((view: RouteView) => {
-    setRoute(view);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }, []);
+  useEffect(() => {
+    if (authReady && route.page === 'admin' && !isAuthorizedAdmin) {
+      setRoute({ page: 'home' });
+      if (typeof window !== 'undefined' && window.location.hash.toLowerCase().includes('admin')) {
+        window.history.replaceState(null, '', window.location.pathname + window.location.search);
+      }
+    }
+  }, [authReady, route.page, isAuthorizedAdmin]);
+
+  const navigate = useCallback(
+    (view: RouteView) => {
+      if (view.page === 'admin' && !isAuthorizedAdmin) {
+        setRoute({ page: 'home' });
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
+      setRoute(view);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    },
+    [isAuthorizedAdmin]
+  );
 
   const triggerBasketFly = useCallback((sourceEl: HTMLElement | null) => {
     if (!sourceEl || !cartButtonRef.current) return;
@@ -553,6 +576,7 @@ export function AppContent() {
       <Header
         route={route}
         user={user}
+        isAuthorizedAdmin={isAuthorizedAdmin}
         cartCount={cartCount}
         cartButtonRef={cartButtonRef}
         onNavigate={navigate}
@@ -639,7 +663,7 @@ export function AppContent() {
             />
           )}
 
-          {route.page === 'admin' && (
+          {route.page === 'admin' && isAuthorizedAdmin && (
             <AdminDashboard
               user={user}
               authReady={authReady}
@@ -657,6 +681,7 @@ export function AppContent() {
       <Footer
         settings={settings}
         categories={categories}
+        isAuthorizedAdmin={isAuthorizedAdmin}
         onNavigate={navigate}
         onReplayIntro={() => setShowIntro(true)}
         onWhatsAppGeneral={handleWhatsAppGeneral}

@@ -33,7 +33,9 @@ export const SignInModal: React.FC<SignInModalProps> = ({
   const [error, setError] = useState<string | null>(null);
 
   const isAdminEmail =
-    Boolean(user?.email) && user?.email?.toLowerCase() === ADMIN_EMAIL.toLowerCase();
+    Boolean(user?.email) &&
+    user?.emailVerified === true &&
+    user?.email?.toLowerCase() === ADMIN_EMAIL.toLowerCase();
 
   const handleGoogleSignIn = async () => {
     setBusy(true);
@@ -151,7 +153,7 @@ export const SignInModal: React.FC<SignInModalProps> = ({
                     {isAdminEmail && (
                       <p className="mt-0.5 inline-flex items-center gap-1 text-[10px] font-semibold tracking-[0.08em] text-[#3a4f35] uppercase">
                         <ShieldCheck className="h-3 w-3" />
-                        <span>Authorized Admin Email</span>
+                        <span>Store Manager</span>
                       </p>
                     )}
                   </div>
@@ -172,7 +174,7 @@ export const SignInModal: React.FC<SignInModalProps> = ({
                     }}
                   >
                     <Lock className="h-3.5 w-3.5" />
-                    <span>Open Admin Panel (Password + Biometric)</span>
+                    <span>Open Admin Dashboard</span>
                   </SqueezeButton>
                 )}
 

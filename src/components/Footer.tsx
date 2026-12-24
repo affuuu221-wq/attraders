@@ -7,6 +7,7 @@ import { buildWhatsAppUrl, openExternalWhatsApp } from '../lib/whatsapp';
 interface FooterProps {
   settings: SiteSettings;
   categories: Category[];
+  isAuthorizedAdmin: boolean;
   onNavigate: (view: RouteView) => void;
   onReplayIntro: () => void;
   onWhatsAppGeneral?: () => void;
@@ -15,6 +16,7 @@ interface FooterProps {
 export const Footer: React.FC<FooterProps> = ({
   settings,
   categories,
+  isAuthorizedAdmin,
   onNavigate,
   onReplayIntro,
   onWhatsAppGeneral,
@@ -186,14 +188,16 @@ export const Footer: React.FC<FooterProps> = ({
           <p>
             © {new Date().getFullYear()} {settings.businessName}. Rooted in Agriculture. Built on Trust.
           </p>
-          <button
-            type="button"
-            onClick={() => onNavigate({ page: 'admin' })}
-            className="inline-flex items-center gap-1.5 text-[#ead395]/80 transition-colors hover:text-[#ead395]"
-          >
-            <Lock className="h-3 w-3" />
-            <span>Admin Dashboard</span>
-          </button>
+          {isAuthorizedAdmin && (
+            <button
+              type="button"
+              onClick={() => onNavigate({ page: 'admin' })}
+              className="inline-flex items-center gap-1.5 text-[#ead395]/80 transition-colors hover:text-[#ead395]"
+            >
+              <Lock className="h-3 w-3" />
+              <span>Admin Dashboard</span>
+            </button>
+          )}
         </div>
       </div>
     </footer>

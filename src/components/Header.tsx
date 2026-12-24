@@ -8,6 +8,7 @@ import type { RouteView } from '../types';
 interface HeaderProps {
   route: RouteView;
   user: User | null;
+  isAuthorizedAdmin: boolean;
   cartCount: number;
   cartButtonRef: React.RefObject<HTMLButtonElement | null>;
   onNavigate: (view: RouteView) => void;
@@ -18,6 +19,7 @@ interface HeaderProps {
 export const Header: React.FC<HeaderProps> = ({
   route,
   user,
+  isAuthorizedAdmin,
   cartCount,
   cartButtonRef,
   onNavigate,
@@ -155,13 +157,15 @@ export const Header: React.FC<HeaderProps> = ({
               >
                 {user ? `Account (${user.email})` : 'Sign In'}
               </button>
-              <button
-                type="button"
-                onClick={() => handleNav({ page: 'admin' })}
-                className="py-3.5 text-left text-sm font-medium tracking-[0.06em] text-[#496342]"
-              >
-                Admin Portal
-              </button>
+              {isAuthorizedAdmin && (
+                <button
+                  type="button"
+                  onClick={() => handleNav({ page: 'admin' })}
+                  className="py-3.5 text-left text-sm font-medium tracking-[0.06em] text-[#496342]"
+                >
+                  Admin Dashboard
+                </button>
+              )}
             </div>
           </motion.nav>
         )}
