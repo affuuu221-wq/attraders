@@ -80,6 +80,7 @@ import {
 } from '../data/seedCatalog';
 import { SlidingTabs, SqueezeButton } from './PremiumInteractions';
 import { ProductVisual } from './EditorialProductArt';
+import { PasswordInput } from './PasswordInput';
 
 interface AdminDashboardProps {
   user: User | null;
@@ -1347,28 +1348,28 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 <label className="text-[11px] font-semibold tracking-[0.1em] text-[#3c554e] uppercase">
                   Step 1 · Create Admin Password (min 6 characters)
                 </label>
-                <input
-                  type="password"
+                <PasswordInput
                   required
                   minLength={6}
                   autoComplete="new-password"
                   value={setupPasscode}
                   onChange={(e) => setSetupPasscode(e.target.value)}
-                  className="mt-1 w-full border border-[#b89036]/45 bg-[#f8f5ee] px-3 py-2.5 text-sm focus:border-[#531420] focus:outline-none"
+                  wrapperClassName="mt-1"
+                  className="w-full border border-[#b89036]/45 bg-[#f8f5ee] px-3 py-2.5 text-sm focus:border-[#531420] focus:outline-none"
                 />
               </div>
               <div>
                 <label className="text-[11px] font-semibold tracking-[0.1em] text-[#3c554e] uppercase">
                   Confirm Admin Password
                 </label>
-                <input
-                  type="password"
+                <PasswordInput
                   required
                   minLength={6}
                   autoComplete="new-password"
                   value={setupConfirm}
                   onChange={(e) => setSetupConfirm(e.target.value)}
-                  className="mt-1 w-full border border-[#b89036]/45 bg-[#f8f5ee] px-3 py-2.5 text-sm focus:border-[#531420] focus:outline-none"
+                  wrapperClassName="mt-1"
+                  className="w-full border border-[#b89036]/45 bg-[#f8f5ee] px-3 py-2.5 text-sm focus:border-[#531420] focus:outline-none"
                 />
               </div>
 
@@ -1526,28 +1527,28 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     <label className="text-[11px] font-semibold tracking-[0.1em] text-[#3c554e] uppercase">
                       New Admin Password (min 6 characters)
                     </label>
-                    <input
-                      type="password"
+                    <PasswordInput
                       required
                       minLength={6}
                       autoComplete="new-password"
                       value={resetPasscode}
                       onChange={(e) => setResetPasscode(e.target.value)}
-                      className="mt-1 w-full border border-[#b89036]/45 bg-[#f8f5ee] px-3 py-2.5 text-sm focus:border-[#531420] focus:outline-none"
+                      wrapperClassName="mt-1"
+                      className="w-full border border-[#b89036]/45 bg-[#f8f5ee] px-3 py-2.5 text-sm focus:border-[#531420] focus:outline-none"
                     />
                   </div>
                   <div>
                     <label className="text-[11px] font-semibold tracking-[0.1em] text-[#3c554e] uppercase">
                       Confirm New Admin Password
                     </label>
-                    <input
-                      type="password"
+                    <PasswordInput
                       required
                       minLength={6}
                       autoComplete="new-password"
                       value={resetPasscodeConfirm}
                       onChange={(e) => setResetPasscodeConfirm(e.target.value)}
-                      className="mt-1 w-full border border-[#b89036]/45 bg-[#f8f5ee] px-3 py-2.5 text-sm focus:border-[#531420] focus:outline-none"
+                      wrapperClassName="mt-1"
+                      className="w-full border border-[#b89036]/45 bg-[#f8f5ee] px-3 py-2.5 text-sm focus:border-[#531420] focus:outline-none"
                     />
                   </div>
                   <SqueezeButton type="submit" variant="burgundy" disabled={securityBusy} className="w-full">
@@ -1593,13 +1594,13 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     Forgot password? (OTP)
                   </button>
                 </div>
-                <input
-                  type="password"
+                <PasswordInput
                   autoComplete="current-password"
                   value={gatePasscode}
                   onChange={(e) => setGatePasscode(e.target.value)}
                   placeholder="Enter your admin password"
-                  className="mt-1 w-full border border-[#b89036]/45 bg-[#f8f5ee] px-3 py-2.5 text-sm focus:border-[#531420] focus:outline-none"
+                  wrapperClassName="mt-1"
+                  className="w-full border border-[#b89036]/45 bg-[#f8f5ee] px-3 py-2.5 text-sm focus:border-[#531420] focus:outline-none"
                 />
               </div>
 
@@ -2667,8 +2668,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
               <label className="block space-y-1 text-xs font-semibold text-[#496342] uppercase">
                 <span>New Admin Password</span>
-                <input
-                  type="password"
+                <PasswordInput
                   required
                   minLength={6}
                   autoComplete="new-password"
@@ -2680,8 +2680,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
               <label className="block space-y-1 text-xs font-semibold text-[#496342] uppercase">
                 <span>Confirm New Password</span>
-                <input
-                  type="password"
+                <PasswordInput
                   required
                   minLength={6}
                   autoComplete="new-password"

@@ -2,14 +2,12 @@ import React, { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   browserLocalPersistence,
-  createUserWithEmailAndPassword,
   setPersistence,
-  signInWithEmailAndPassword,
   signInWithPopup,
   signOut,
   type User,
 } from 'firebase/auth';
-import { Lock, LogOut, Mail, ShieldCheck, UserCircle2, X } from 'lucide-react';
+import { Lock, LogOut, ShieldCheck, UserCircle2, X } from 'lucide-react';
 import { ADMIN_EMAIL, auth, googleProvider } from '../lib/firebase';
 import { SqueezeButton } from './PremiumInteractions';
 
@@ -26,9 +24,6 @@ export const SignInModal: React.FC<SignInModalProps> = ({
   onClose,
   onOpenAdmin,
 }) => {
-  const [mode, setMode] = useState<'signin' | 'signup'>('signin');
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -46,41 +41,6 @@ export const SignInModal: React.FC<SignInModalProps> = ({
       onClose();
     } catch {
       setError('Google Sign-In was cancelled or blocked. Please try again.');
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  const handleEmailSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setError(null);
-    const trimmedEmail = email.trim();
-    if (!trimmedEmail || password.length < 6) {
-      setError('Enter a valid email address and a password of at least 6 characters.');
-      return;
-    }
-    setBusy(true);
-    try {
-      await setPersistence(auth, browserLocalPersistence).catch(() => {});
-      if (mode === 'signin') {
-        await signInWithEmailAndPassword(auth, trimmedEmail, password);
-      } else {
-        await createUserWithEmailAndPassword(auth, trimmedEmail, password);
-      }
-      setEmail('');
-      setPassword('');
-      onClose();
-    } catch (err) {
-      const code = (err as { code?: string })?.code || '';
-      if (code === 'auth/operation-not-allowed') {
-        setError('Email/Password sign-in is not enabled yet. Please use Google Sign-In below.');
-      } else if (code === 'auth/invalid-credential' || code === 'auth/wrong-password') {
-        setError('Incorrect email or password. Please try again.');
-      } else if (code === 'auth/email-already-in-use') {
-        setError('An account with this email already exists. Switch to Sign In.');
-      } else {
-        setError('Could not complete sign-in. Please verify your details or use Google Sign-In.');
-      }
     } finally {
       setBusy(false);
     }
@@ -126,7 +86,7 @@ export const SignInModal: React.FC<SignInModalProps> = ({
                   AT TRADERS Account
                 </p>
                 <h2 className="mt-1 font-serif text-2xl font-semibold text-[#531420]">
-                  {user ? 'Your Account' : mode === 'signin' ? 'Sign In' : 'Create Account'}
+                  {user ? 'Your Account' : 'Sign In'}
                 </h2>
               </div>
               <button
@@ -190,6 +150,16 @@ export const SignInModal: React.FC<SignInModalProps> = ({
               </div>
             ) : (
               <div className="mt-5 space-y-4">
+                <p className="text-center text-xs leading-relaxed text-[#4f483d]">
+                  Sign in quickly and securely with your Google account.
+                </p>
+
+                {error && (
+                  <p className="border border-[#7c2435]/40 bg-[#f9f0f2] px-3 py-2 text-xs text-[#531420]">
+                    {error}
+                  </p>
+                )}
+
                 <SqueezeButton
                   type="button"
                   variant="burgundy"
@@ -197,92 +167,11 @@ export const SignInModal: React.FC<SignInModalProps> = ({
                   onClick={handleGoogleSignIn}
                   className="w-full"
                 >
-                  <span>Continue with Google</span>
+                  <span>{busy ? 'Please wait...' : 'Continue with Google'}</span>
                 </SqueezeButton>
 
                 <p className="text-center text-[11px] text-[#5c5346]">
                   Once signed in, this device stays logged in automatically.
-                </p>
-
-                <div className="relative flex items-center py-1">
-                  <div className="flex-1 border-t border-[#b89036]/25" />
-                  <span className="px-3 text-[10px] font-semibold tracking-[0.14em] text-[#73685a] uppercase">
-                    Or with Email
-                  </span>
-                  <div className="flex-1 border-t border-[#b89036]/25" />
-                </div>
-
-                <form onSubmit={handleEmailSubmit} className="space-y-3">
-                  <div>
-                    <label
-                      htmlFor="signin-email"
-                      className="text-[11px] font-semibold tracking-[0.1em] text-[#3c554e] uppercase"
-                    >
-                      Email Address
-                    </label>
-                    <div className="relative mt-1">
-                      <Mail className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#73685a]" />
-                      <input
-                        id="signin-email"
-                        type="email"
-                        autoComplete="email"
-                        required
-                        value={email}
-                        onChange={(e) => setEmail(e.target.value)}
-                        placeholder="you@gmail.com"
-                        className="w-full border border-[#b89036]/40 bg-[#f8f5ee] py-2.5 pl-9 pr-3 text-sm text-[#26231e] focus:border-[#531420] focus:outline-none"
-                      />
-                    </div>
-                  </div>
-
-                  <div>
-                    <label
-                      htmlFor="signin-password"
-                      className="text-[11px] font-semibold tracking-[0.1em] text-[#3c554e] uppercase"
-                    >
-                      Password
-                    </label>
-                    <input
-                      id="signin-password"
-                      type="password"
-                      autoComplete={mode === 'signin' ? 'current-password' : 'new-password'}
-                      required
-                      minLength={6}
-                      value={password}
-                      onChange={(e) => setPassword(e.target.value)}
-                      placeholder="Enter password"
-                      className="mt-1 w-full border border-[#b89036]/40 bg-[#f8f5ee] px-3 py-2.5 text-sm text-[#26231e] focus:border-[#531420] focus:outline-none"
-                    />
-                  </div>
-
-                  {error && (
-                    <p className="border border-[#7c2435]/40 bg-[#f9f0f2] px-3 py-2 text-xs text-[#531420]">
-                      {error}
-                    </p>
-                  )}
-
-                  <SqueezeButton
-                    type="submit"
-                    variant="sage"
-                    disabled={busy}
-                    className="w-full"
-                  >
-                    <span>{busy ? 'Please wait...' : mode === 'signin' ? 'Sign In' : 'Create Account'}</span>
-                  </SqueezeButton>
-                </form>
-
-                <p className="text-center text-xs text-[#5c5346]">
-                  {mode === 'signin' ? "Don't have an account? " : 'Already have an account? '}
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setMode(mode === 'signin' ? 'signup' : 'signin');
-                      setError(null);
-                    }}
-                    className="font-semibold text-[#531420] underline"
-                  >
-                    {mode === 'signin' ? 'Create Account' : 'Sign In'}
-                  </button>
                 </p>
               </div>
             )}
